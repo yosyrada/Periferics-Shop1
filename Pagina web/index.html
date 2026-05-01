@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Periferics Shop</title>
+
+<style>
+body{
+    margin:0;
+    font-family:'Segoe UI';
+    background:#0b0b1f;
+    color:white;
+}
+
+/* NAV */
+nav{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:#0d0d2b;
+}
+
+.logo{
+    display:flex;
+    align-items:center;
+    gap:15px;
+}
+
+.logo img{
+    width:85px;
+    height:85px;
+    object-fit:cover;
+    border-radius:50%;
+    box-shadow: 0 0 20px #8fd3f4;
+    animation: glow 2s infinite alternate;
+    transition:0.3s;
+}
+
+.logo img:hover{
+    transform: scale(1.1);
+    box-shadow: 0 0 35px #b993d6;
+}
+
+.logo strong{
+    font-size:22px;
+    letter-spacing:2px;
+    color:#b993d6;
+}
+
+/* ANIMACIÓN NEÓN */
+@keyframes glow{
+    from{
+        box-shadow: 0 0 10px #8fd3f4;
+    }
+    to{
+        box-shadow: 0 0 30px #b993d6;
+    }
+}
+
+.menu a{
+    margin:0 10px;
+    color:#8fd3f4;
+    cursor:pointer;
+}
+
+/* SECCIONES */
+.section{
+    display:none;
+    padding:50px;
+    text-align:center;
+}
+.active{display:block;}
+
+/* HERO */
+.hero{
+    background:linear-gradient(90deg,#0f0c29,#302b63);
+    padding:60px;
+}
+
+/* PRODUCTOS */
+.products{
+    display:flex;
+    gap:20px;
+    justify-content:center;
+    flex-wrap:wrap;
+}
+
+.card{
+    background:#14143b;
+    padding:15px;
+    width:260px;
+    border-radius:10px;
+}
+
+.card img{
+    width:100%;
+}
+
+/* BOTÓN */
+.btn{
+    margin-top:10px;
+    padding:10px;
+    background:linear-gradient(90deg,#b993d6,#8fd3f4);
+    border:none;
+    cursor:pointer;
+}
+
+/* CARRITO */
+.cart-panel{
+    position:fixed;
+    right:-350px;
+    top:0;
+    width:300px;
+    height:100%;
+    background:#14143b;
+    padding:20px;
+    transition:0.4s;
+}
+
+.cart-panel.active{
+    right:0;
+}
+
+.close-btn{
+    float:right;
+    cursor:pointer;
+    font-size:20px;
+}
+
+.cart-item{
+    margin:10px 0;
+    background:#1c1c4a;
+    padding:10px;
+}
+
+/* FOOTER */
+footer{
+    background:#0d0d2b;
+    padding:20px;
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+<div class="logo">
+<img src="periferics.jpeg">
+<strong>PERIFERICS SHOP</strong>
+</div>
+
+<div class="menu">
+<a onclick="show('inicio')">Inicio</a>
+<a onclick="show('productos')">Productos</a>
+<a onclick="show('nosotros')">Nosotros</a>
+<a onclick="show('contacto')">Contacto</a>
+<a onclick="toggleCart()">🛒</a>
+</div>
+</nav>
+
+<!-- INICIO -->
+<section id="inicio" class="section active hero">
+<h1>Lo mejor en periféricos gamer</h1>
+<p>Rendimiento y estilo profesional</p>
+</section>
+
+<!-- PRODUCTOS -->
+<section id="productos" class="section">
+<h2>Productos</h2>
+
+<div class="products">
+
+<div class="card">
+<img src="teclado.jpg">
+<h3>Teclado RGB</h3>
+<p>$120</p>
+<button class="btn" onclick="add('Teclado',120)">Agregar</button>
+</div>
+
+<div class="card">
+<img src="mouse.jpg">
+<h3>Mouse Gamer</h3>
+<p>$80</p>
+<button class="btn" onclick="add('Mouse',80)">Agregar</button>
+</div>
+
+<div class="card">
+<img src="headset.jpg">
+<h3>Headset</h3>
+<p>$150</p>
+<button class="btn" onclick="add('Headset',150)">Agregar</button>
+</div>
+
+</div>
+</section>
+
+<!-- NOSOTROS -->
+<section id="nosotros" class="section">
+<h2>Sobre nosotros</h2>
+<p>Somos especialistas en periféricos gamer de alto rendimiento.</p>
+<p>✔ Garantía ✔ Soporte ✔ Calidad</p>
+</section>
+
+<!-- CONTACTO -->
+<section id="contacto" class="section">
+<h2>Contacto</h2>
+<p>Email: contacto@perifericsshop.com</p>
+<p>WhatsApp: +57 3000000000</p>
+</section>
+
+<!-- CARRITO -->
+<div id="cart" class="cart-panel">
+<span class="close-btn" onclick="toggleCart()">❌</span>
+<h2>🛒 Carrito</h2>
+
+<div id="items"></div>
+
+<h3>Total: $<span id="total">0</span></h3>
+
+<button class="btn" onclick="comprar()">💳 Finalizar compra</button>
+<button class="btn" onclick="vaciar()">Vaciar carrito</button>
+</div>
+
+<footer>
+<p>© 2026 Periferics Shop</p>
+</footer>
+
+<script>
+let cart=[];
+
+function show(id){
+    document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+}
+
+function toggleCart(){
+    document.getElementById("cart").classList.toggle("active");
+}
+
+function add(name,price){
+    let item=cart.find(p=>p.name===name);
+    if(item){item.qty++;}
+    else{cart.push({name,price,qty:1});}
+    render();
+}
+
+function vaciar(){
+    cart=[];
+    render();
+}
+
+function comprar(){
+    if(cart.length===0){
+        alert("El carrito está vacío");
+        return;
+    }
+
+    alert("✅ Compra realizada con éxito\nGracias por comprar en Periferics Shop 🎮");
+    cart=[];
+    render();
+    toggleCart();
+}
+
+function render(){
+    let items=document.getElementById("items");
+    items.innerHTML="";
+    let total=0;
+
+    cart.forEach(i=>{
+        total+=i.price*i.qty;
+        items.innerHTML+=`
+        <div class="cart-item">
+        ${i.name} x${i.qty} = $${i.price*i.qty}
+        </div>`;
+    });
+
+    document.getElementById("total").innerText=total;
+}
+</script>
+
+</body>
+</html>
